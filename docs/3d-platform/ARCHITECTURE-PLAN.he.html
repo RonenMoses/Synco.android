@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תוכנית ארכיטקטורה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f6f3; --surface:#ffffff; --surface-2:#f0eee9; --text:#1d1c1a; --muted:#5f5b54;
+  --border:#e2ded6; --accent:#2f6f5e; --accent-soft:#e3efe9; --warn:#9a5b13; --warn-soft:#f8ecdc;
+  --code-bg:#1f2326; --code-text:#e6e6e3;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141413; --surface:#1d1c1a; --surface-2:#262522; --text:#ecebe7; --muted:#a8a39a;
+    --border:#34322e; --accent:#7cc4ad; --accent-soft:#1f3530; --warn:#e3a95c; --warn-soft:#3a2c19;
+    --code-bg:#0f1112; --code-text:#e6e6e3;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141413; --surface:#1d1c1a; --surface-2:#262522; --text:#ecebe7; --muted:#a8a39a;
+  --border:#34322e; --accent:#7cc4ad; --accent-soft:#1f3530; --warn:#e3a95c; --warn-soft:#3a2c19;
+  --code-bg:#0f1112; --code-text:#e6e6e3;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Heebo",system-ui,sans-serif;font-size:17px;line-height:1.7}
+.wrap{max-width:980px;margin:0 auto;padding:32px 16px 80px}
+header.hero{padding:28px 0 20px;border-bottom:1px solid var(--border);margin-bottom:28px}
+.eyebrow{color:var(--accent);font-weight:700;font-size:14px;letter-spacing:.02em}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.2;margin:6px 0 10px;font-weight:800}
+.sub{color:var(--muted);margin:0}
+h2{font-size:26px;margin:48px 0 12px;padding-top:12px;border-top:1px solid var(--border)}
+h3{font-size:20px;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:75ch}
+a{color:var(--accent)}
+nav.toc{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin:0 0 24px}
+nav.toc ol{margin:6px 0 0;padding-inline-start:22px}
+nav.toc a{text-decoration:none}
+.table-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:start;vertical-align:top}
+th{background:var(--surface-2);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;background:var(--surface-2);padding:1px 5px;border-radius:4px;direction:ltr;unicode-bidi:isolate}
+pre{direction:ltr;text-align:left;background:var(--code-bg);color:var(--code-text);padding:16px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.55}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+details{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin:14px 0;padding:4px 14px}
+details summary{cursor:pointer;font-weight:700;padding:8px 0}
+.callout{background:var(--accent-soft);border-inline-start:4px solid var(--accent);border-radius:8px;padding:12px 16px;margin:16px 0}
+.callout.warn{background:var(--warn-soft);border-color:var(--warn)}
+.diagram{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;margin:16px 0;overflow-x:auto;direction:ltr;text-align:center}
+.mermaid{min-width:560px}
+pre.mermaid{background:transparent;color:var(--text);padding:0;margin:0;font-family:"Heebo",system-ui,sans-serif}
+.ltr{direction:ltr;unicode-bidi:isolate}
+footer{margin-top:60px;color:var(--muted);font-size:14px;border-top:1px solid var(--border);padding-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">הצעה לבדיקה · גרסה 0.1 · עדיין בלי קוד</div>
+  <h1>פלטפורמה להמרת תוכניות לתלת־ממד — תוכנית ארכיטקטורה</h1>
+  <p class="sub">מעלים תוכניות דו־ממדיות (גרמושקה, PDF, DWG, DXF), מקבלים מודל תלת־ממדי שאפשר להסתובב בו, לצפות בו ב־AR וב־VR, להשאיר הערות במרחב ולשתף פעולה בזמן אמת.</p>
+</header>
+
+<nav class="toc">
+  <strong>תוכן העניינים</strong>
+  <ol>
+    <li><a href="#s0">החלטות מנחות</a></li>
+    <li><a href="#s1">ארכיטקטורה טכנית ובחירת סטאק</a></li>
+    <li><a href="#s2">מבנה הפרויקט ותוצרים</a></li>
+    <li><a href="#s3">מקרי קצה וניהול סיכונים</a></li>
+    <li><a href="#s4">תוכנית עבודה לפי אבני דרך</a></li>
+    <li><a href="#s5">שאלות פתוחות</a></li>
+  </ol>
+</nav>
+
+<!-- ===================================================== -->
+<h2 id="s0">0. החלטות מנחות (הגרסה הקצרה)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>#</th><th>החלטה</th><th>למה</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>מקור האמת הוא מודל בניין סמנטי ("BIM־לייט"), לא רשת משולשים.</strong> קירות, פתחים, חדרים, תקרות, מדרגות וקומות נשמרים כנתונים פרמטריים (JSON). קובץ ה־GLB הוא תוצר נגזר.</td><td>אפשר לבנות מחדש את הגיאומטריה בכל עריכה, לשמור מזהים קבועים לאובייקטים (כדי שהערות יישארו במקום), לייצא IFC בעתיד, ולתת למשתמש <em>לתקן</em> את הפענוח במקום להעלות מחדש.</td></tr>
+<tr><td>2</td><td><strong>הפענוח (Python) והגיאומטריה (TypeScript) מופרדים.</strong> Python הופך שרטוטים למודל. חבילת <code>scene-builder</code> אחת ב־TypeScript הופכת את המודל לגיאומטריה — אותו קוד רץ בדפדפן (תצוגה מיידית בזמן עריכה) ובשרת (אפיית GLB מותאם).</td><td>מנוע גיאומטריה אחד, בלי פערים בין מה שרואים בזמן עריכה לבין מה שמתפרסם. ל־Python יש את הספריות הטובות ביותר ל־CAD, ראייה ממוחשבת ו־OCR.</td></tr>
+<tr><td>3</td><td><strong>"אדם בלולאה" הוא פיצ'ר מוצרי, לא פתרון חירום.</strong> כל ייבוא מסתיים בשלב "בדיקה וכיול" (עורך דו־ממדי על גבי השרטוט) עם ציוני ביטחון.</td><td>גרמושקות מגוונות מדי לאוטומציה של 100%. משתמשים סומכים על כלי שאפשר לתקן בשתי דקות, ונוטשים כלי שטועה בשקט.</td></tr>
+<tr><td>4</td><td><strong>XR מבוסס ווב (WebXR), עם מעקף מקומי דק רק ל־AR באייפון</strong> (USDZ ← AR Quick Look).</td><td>קווסט, אנדרואיד ו־Vision Pro (VR) עובדים היום בדפדפן. ב־Safari באייפון/אייפד עדיין אין WebXR AR, אז מייצאים USDZ במקום לבנות אפליקציה מקומית.</td></tr>
+<tr><td>5</td><td><strong>שיתוף בזמן אמת עם CRDT באירוח עצמי (Yjs + Hocuspocus)</strong>; ההערות נשמרות ב־Postgres כרשומה הרשמית.</td><td>שליטה בעלויות, מיקום הנתונים (לקוחות בישראל/היתרי בנייה), ו־Yjs הוא הסטנדרט בתחום. Liveblocks היא חלופה מהירה יותר (ראו סעיף 1.3).</td></tr>
+<tr><td>6</td><td><strong>מנוע תהליכים עמיד (Temporal) לצינור ההמרה.</strong></td><td>הצינור רב־שלבי, ארוך, חוצה שפות (SDK ל־TS ול־Python), צריך לחזור על שלבים שנכשלו וגם <em>לעצור ולחכות לאדם</em> (שלב הכיול) — בדיוק המודל של Temporal.</td></tr>
+</tbody></table></div>
+
+<!-- ===================================================== -->
+<h2 id="s1">1. ארכיטקטורה טכנית ובחירת סטאק</h2>
+
+<h3>1.1 צד לקוח ומנוע תלת־ממד / XR</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>שכבה</th><th>בחירה</th><th>הערות וחלופות</th></tr></thead>
+<tbody>
+<tr><td>פריימוורק ווב</td><td><strong>Next.js 15 (App Router) + React 19 + TypeScript (strict)</strong></td><td>רינדור בשרת לדפי שיווק ודשבורד, רכיבי לקוח לצופה התלת־ממדי.</td></tr>
+<tr><td>ממשק</td><td><strong>Tailwind CSS v4 + shadcn/ui (Radix)</strong></td><td>רכיבי Radix תומכים ב־RTL; מחלקות לוגיות של Tailwind (<code>ms-*</code>, <code>pe-*</code>) הופכות RTL כמעט לחינמי.</td></tr>
+<tr><td>תרגום / RTL</td><td><strong>next-intl</strong>, <code>&lt;html dir&gt;</code> לפי שפה, עברית ואנגלית מהיום הראשון</td><td>ראו סעיף 3.5.</td></tr>
+<tr><td>מנוע תלת־ממד</td><td><strong>Three.js דרך React Three Fiber (R3F) + drei</strong></td><td>האקוסיסטם הגדול ביותר, משתלב טבעית עם state של React, הכלים הטובים ביותר ל־glTF, ו־<code>three-mesh-bvh</code> לבחירת אובייקטים (raycasting) מהירה במודלים גדולים.</td></tr>
+<tr><td>XR</td><td><strong>@react-three/xr (v6+)</strong> מעל WebXR</td><td>מעקב ידיים, בקרים, hit-test ב־AR, עוגנים, טלפורט.</td></tr>
+<tr><td>טקסט בתלת־ממד</td><td><strong>troika-three-text</strong></td><td>טקסט SDF עם תמיכה דו־כיוונית (bidi/RTL) לשמות חדרים וכותרות הערות בעברית.</td></tr>
+<tr><td>ניהול state</td><td><strong>Zustand</strong> (צופה/ממשק) + <strong>Yjs</strong> (מסמך משותף) + <strong>TanStack Query</strong> (נתוני שרת)</td><td></td></tr>
+<tr><td>עורך בדיקה דו־ממדי</td><td><strong>Konva / react-konva</strong> מעל תמונת הגיליון</td><td>גרירת קצות קירות, שרטוט קו כיול, תיקון כיוון פתיחת דלת.</td></tr>
+</tbody></table></div>
+
+<p><strong>למה לא Babylon.js?</strong> ל־Babylon יש שכבת XR מובנית מצוינת וכלי בדיקה, והוא היה בחירה טובה. אנחנו מעדיפים R3F כי (א) שאר האפליקציה כתובה ב־React, ו־R3F הופך את הסצנה ל"עוד רכיבים" שמחוברים לאותו state כמו הממשק; (ב) האקוסיסטם של Three (drei, BVH, troika, gltf-transform, postprocessing) גדול יותר; (ג) קל יותר לגייס מפתחים. המחיר: אנחנו מרכיבים בעצמנו את יכולות ה־XR דרך <code>@react-three/xr</code> במקום לקבל אותן מוכנות.</p>
+
+<h4>מטריצת מכשירי XR (מצב ריאלי, סוף 2026)</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>מכשיר</th><th>מצב</th><th>דרך</th></tr></thead>
+<tbody>
+<tr><td>Meta Quest 3 / 3S / Pro</td><td>VR מלא + AR עם passthrough</td><td>WebXR בדפדפן של קווסט (ידיים, עוגנים, hit-test, משטחים)</td></tr>
+<tr><td>טלפונים וטאבלטים אנדרואיד (ARCore)</td><td>AR מלא</td><td>WebXR ב־Chrome (<code>immersive-ar</code>, hit-test, עוגנים)</td></tr>
+<tr><td>Apple Vision Pro</td><td>VR מלא</td><td>WebXR ב־Safari (visionOS 2+). אין <code>immersive-ar</code> ← משתמשים ב־Quick Look עם USDZ ל"הצבת המודל בחדר".</td></tr>
+<tr><td>אייפון / אייפד</td><td>AR</td><td><strong>אין WebXR AR ב־Safari.</strong> פתרון: קובץ <strong>USDZ</strong> שנוצר בשרת ונפתח ב־<strong>AR Quick Look</strong>. צפייה בלבד, בלי הערות חיות ב־AR.</td></tr>
+<tr><td>מחשב</td><td>תלת־ממד</td><td>סיבוב סביב המודל + הליכה בגוף ראשון (WASD / לחיצה להליכה).</td></tr>
+</tbody></table></div>
+<p>אפליקציה מקומית היברידית <strong>לא מוצדקת ל־MVP</strong>. נחזור לזה רק אם AR שיתופי חי באייפון יהפוך לחובה (ואז: אפליקציה דקה ב־Swift/RealityKit או Unity שטוענת את אותו GLB ואותו פרוטוקול זמן אמת).</p>
+
+<h3>1.2 צינור ההמרה מדו־ממד לתלת־ממד (לב המערכת)</h3>
+
+<h4>שלב א' — קליטה ונרמול</h4>
+<ul>
+<li><strong>PDF</strong>: <code>PyMuPDF (fitz)</code> — שולף נתיבים וקטוריים (קווים, עקומות, מילויים, עובי קו, צבעים), טקסט עם מיקום וגופן, תמונות מוטמעות; מרנדר עמודים לתמונה ב־200–400 DPI לראייה ממוחשבת ולממשק הבדיקה.
+  <ul><li>מזהה בכל עמוד אם הוא <strong>וקטורי, סרוק (raster) או מעורב</strong>.</li></ul></li>
+<li><strong>DXF</strong>: <code>ezdxf</code> — שכבות, בלוקים (בלוקים של דלתות/חלונות הם זהב), קווים, קשתות, HATCH, ישויות מידה (DIMENSION), <code>$INSUNITS</code>, <code>$DWGCODEPAGE</code>.</li>
+<li><strong>DWG</strong>: המרה מ־DWG ל־DXF בקונטיינר מבודד עם <strong>ODA File Converter</strong> (צריך לבדוק תנאי שימוש מסחרי ב־SaaS) — חלופה בתשלום: <strong>Autodesk Platform Services (APS) Model Derivative</strong>. נמנעים מ־LibreDWG במוצר בגלל רישיון GPL וכיסוי חלקי.</li>
+<li><strong>תמונות (JPG/PNG/TIFF, צילומי טלפון של תוכניות)</strong>: עוברות במסלול הסרוק עם תיקון פרספקטיבה.</li>
+</ul>
+
+<h4>שלב ב' — פיצול גיליונות ואזורים ("פירוק הגרמושקה")</h4>
+<p>גרמושקה היא בדרך כלל גיליון ארוך ומקופל אחד (או כמה עמודים) שמכיל: מפה מצבית, תוכנית לכל קומה, תוכנית גגות, 2–4 חתכים, 4 חזיתות, טבלאות חישוב שטחים, טבלת כותרת/חתימות ואזור חותמת העירייה.</p>
+<ol>
+<li><strong>זיהוי אזורים</strong>: אשכול של הרכיבים הווקטוריים (DBSCAN על מרכזי המלבנים החוסמים + פערים של שטח ריק). בשרטוט סרוק — ניתוח רכיבים קשירים על תמונה מוקטנת ובינארית. כל אשכול = "חלון שרטוט" מועמד.</li>
+<li><strong>סיווג אזורים</strong> ל־<code>FLOOR_PLAN | SECTION | ELEVATION | SITE_PLAN | ROOF_PLAN | TABLE | TITLE_BLOCK | DETAIL | OTHER</code> לפי:
+  <ul>
+  <li>רמזי טקסט ליד האזור (עברית ואנגלית): "תכנית קומת קרקע", "קומה א'", "חתך א-א", "חזית צפונית", "תכנית גגות", "מפה מצבית", "טבלת שטחים", "1:100", "קנ"מ".</li>
+  <li>רמזים גיאומטריים: טופולוגיה של חדרים סגורים (תוכניות), קו קרקע וקווי קומות מוערמים (חתכים/חזיתות), רשת צפופה של טקסט (טבלאות).</li>
+  <li><strong>מודל לזיהוי פריסה</strong> (RT-DETR / YOLO מאומן על גיליונות שתייגנו) לשרטוטים סרוקים.</li>
+  <li><strong>מעבר של מודל שפה עם ראייה</strong> (פלט JSON מובנה) להכרעה במקרי ספק ולקריאת טבלת הכותרת (פרויקט, כתובת, גוש/חלקה, אדריכל, תאריך, גרסה). זול, כי רץ פעם אחת לכל אזור ברזולוציה נמוכה.</li>
+  </ul></li>
+<li><strong>שיוך לקומה</strong>: התאמת כל תוכנית קומה לשם קומה ולמפלס, לפי סימונים בתוכנית ("+0.00", "+3.20") והצלבה עם סימוני המפלסים בחתכים.</li>
+</ol>
+
+<h4>שלב ג' — זיהוי אלמנטים (וקטורי + ראייה ממוחשבת)</h4>
+<p>מריצים קודם את <strong>המסלול הווקטורי</strong> בכל מקום שיש וקטורים; ראייה ממוחשבת משמשת לשרטוטים סרוקים או להשלמת חורים.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>אלמנט</th><th>היוריסטיקות וקטוריות (PDF/DXF)</th><th>סרוק / למידת מכונה</th></tr></thead>
+<tbody>
+<tr><td><strong>קירות</strong></td><td>שמות שכבות (A-WALL, קירות…); זוגות של קטעים מקבילים במרחק 10–60 ס"מ (לפי קנה המידה); מילוי/הצללה ביניהם; קווים עבים ב־PDF. בונים גרף של קווי ציר ← מאחדים קטעים על אותו קו ← פותרים חיבורי T/L/X (Shapely).</td><td>מודל סגמנטציה (קיר / פתח / חדר / רקע) שמאומן על מאגרי תוכניות ציבוריים (לבדוק רישיונות: CubiCasa5k הוא CC BY-NC ← למחקר בלבד; לשימוש מסחרי צריך מאגר מתויג משלנו) + מאגר גרמושקות ישראליות שתייגנו. המרת המסכה לווקטורים ← שלד ← התאמת קווים.</td></tr>
+<tr><td><strong>דלתות</strong></td><td>קשת של רבע עיגול + קו של כנף בתוך פתח בקיר; שמות בלוקים (DOOR, דלת). נותן רוחב, צד צירים וכיוון פתיחה.</td><td>מודל זיהוי אובייקטים.</td></tr>
+<tr><td><strong>חלונות</strong></td><td>2–3 קווים דקים מקבילים בתוך פתח בקיר; שמות בלוקים; קודים מטבלת חלונות (ח1, ח2). גובה אדן/משקוף מהחזיתות או ברירת מחדל.</td><td>מודל זיהוי.</td></tr>
+<tr><td><strong>חדרים</strong></td><td><code>shapely.polygonize</code> על קווי ציר הקירות (כשפתחי הדלתות סגורים) ← פוליגונים. שם/שטח חדר מתוך הטקסט בפנים (למשל "סלון 32.5 מ"ר").</td><td>אותו דבר, מהמסכה הווקטורית.</td></tr>
+<tr><td><strong>מדרגות</strong></td><td>קטעים קצרים מקבילים חוזרים (שלחים) + חץ/"עלייה".</td><td>מודל זיהוי.</td></tr>
+<tr><td><strong>עמודים</strong></td><td>מלבנים/עיגולים קטנים ממולאים על רשת הצירים הקונסטרוקטיבית.</td><td>מודל זיהוי.</td></tr>
+<tr><td><strong>צירים</strong></td><td>עיגולים עם אותיות/מספרים בשולי התוכנית. משמשים <strong>ליישור בין קומות</strong>.</td><td>OCR.</td></tr>
+<tr><td><strong>מידות</strong></td><td>ישויות DIMENSION ב־DXF; ב־PDF: טקסט מידה + סימני קצה + קווי עזר. משמשות <strong>לכיול קנה מידה</strong>.</td><td>OCR.</td></tr>
+</tbody></table></div>
+<p><strong>OCR</strong>: עברית היא החלק הקשה. נשתמש ב־<strong>Azure AI Document Intelligence (Read)</strong> או ב־<strong>Google Document AI</strong> (שניהם מטפלים היטב בעברית); Tesseract עם <code>heb</code> כגיבוי לא־מקוון. התמיכה של PaddleOCR בעברית חלשה.</p>
+
+<h4>שלב ד' — כיול קנה מידה (הסכמה בין כמה ראיות)</h4>
+<p>אוספים כמה השערות בלתי תלויות לקנה המידה, כל אחת עם משקל:</p>
+<ol>
+<li><code>$INSUNITS</code> ב־DXF + גבולות השרטוט (הכי חזק ב־CAD).</li>
+<li>טקסט קנה מידה מפורש ליד האזור ("1:50", "קנ"מ 1:100") × יחידות העמוד ב־PDF (נקודות ← מ"מ).</li>
+<li>מחרוזות מידה שמותאמות לאורך הקטע שנמדד (הרבה דגימות).</li>
+<li>שטח חדר כתוב לעומת שטח הפוליגון המחושב (שורש היחס).</li>
+<li>סרגל קנה מידה גרפי.</li>
+<li>הנחות סבירות (רוחב דלת 70–100 ס"מ, עובי קיר 10–40 ס"מ, גובה תקרה 2.5–3.2 מ').</li>
+</ol>
+<p>פותרים עם <strong>RANSAC / חציון משוקלל</strong> ← <code>קנה מידה (מטר ליחידה)</code> + <code>רמת ביטחון</code>. אם הביטחון נמוך מהסף או שההשערות חלוקות ביותר מ־2% ← ממשק הבדיקה מחייב <strong>כיול בשתי נקודות</strong> ("לחצו על שני קצוות של מידה ידועה והקלידו 4.20 מ'").</p>
+
+<h4>שלב ה' — ייצוג ביניים (IR) — "BIM־לייט"</h4>
+<p>JSON עם גרסאות (הסכמה בחבילה <code>packages/schema</code>, משותפת ל־TS ול־Python, ראו 2.3). כל אלמנט מקבל <strong>UUID קבוע</strong> והפניה <code>source</code> למקור (גיליון, אזור, מזהי רכיבים, ביטחון). הכתיבה ל־IR — ולא לרשת משולשים — היא מה שמאפשר בדיקה, עריכה, השוואה בייבוא מחדש והערות שנשארות במקום.</p>
+
+<h4>שלב ו' — יצירה פרוצדורלית של התלת־ממד (<code>packages/scene-builder</code>, TypeScript)</h4>
+<ul>
+<li><strong>קירות</strong>: לכל קיר מחשבים פוליגון בסיס עם חיבורים משופעים (miter) מתוך גרף הקירות, ומרימים לגובה. <strong>פתחים נחתכים בדו־ממד</strong>, במישור המקומי של הקיר (u = לאורך הקיר, v = גובה), עם <strong>Clipper2</strong> (פעולות בוליאניות על פוליגונים) ← טריאנגולציה עם earcut. בלי CSG תלת־ממדי לקירות ← מהיר, יציב ודטרמיניסטי. פני הקיר מפוצלים לפי צד (<code>left</code>, <code>right</code>, <code>top</code>, <code>ends</code>) ולפי חדר, כדי לאפשר חומר שונה לכל צד.</li>
+<li><strong>דלתות / חלונות</strong>: נכסי GLB פרמטריים (משקוף, כנף, זכוכית) שממוקמים עם <code>EXT_mesh_gpu_instancing</code> ← קריאת ציור אחת לכל סוג.</li>
+<li><strong>רצפות / תקרות / תקרות בטון</strong>: פוליגוני החדרים (כולל חורים) עוברים טריאנגולציה; עובי תקרה לכל קומה.</li>
+<li><strong>מדרגות</strong>: מחולל פרמטרי (ישר, L, U) לפי מהלך ורום.</li>
+<li><strong>CSG אופציונלי</strong> למקרים מיוחדים (גגות משופעים, קירות מעוגלים) עם <strong>manifold-3d</strong> (WASM).</li>
+<li><strong>פלט</strong>: glTF 2.0 / GLB דרך <strong>gltf-transform</strong> — דחיסת meshopt, קוונטיזציה, טקסטורות KTX2 (Basis), איחוד חומרים כפולים, ו־<code>extras: { objectId, kind, levelId, face }</code> על כל צומת כדי שהצופה יוכל למפות לחיצה חזרה ל־IR. קובץ GLB נפרד לכל קומה + קובץ מניפסט (טוענים קודם את הקומה הנוכחית). USDZ נגזר עבור Quick Look באייפון.</li>
+</ul>
+
+<h3>1.3 שיתוף פעולה בזמן אמת והערות במרחב</h3>
+<p><strong>המלצה: Yjs + Hocuspocus (אירוח עצמי, Node) עם Redis pub/sub להתרחבות אופקית ו־Postgres לשמירה.</strong></p>
+<div class="table-wrap"><table>
+<thead><tr><th>אפשרות</th><th>הכרעה</th></tr></thead>
+<tbody>
+<tr><td><strong>Yjs + Hocuspocus</strong></td><td>✅ נבחר. CRDT, עמיד לעבודה לא מקוונת, קוד פתוח, הוקים לאימות, שמירה ל־Postgres/S3, התרחבות דרך Redis.</td></tr>
+<tr><td>Liveblocks</td><td>חלופה חזקה: שירות מנוהל, כולל רכיבי הערות והתראות, הכי מהיר ל־MVP. העלות עולה לפי משתמשים פעילים; תלות בספק; מגבלות על מיקום הנתונים. בחירה טובה אם מהירות חשובה יותר משליטה.</td></tr>
+<tr><td>Supabase Realtime</td><td>טוב לשידור/נוכחות ולעדכונים מהמסד; אין CRDT לעריכה מקבילית של המודל.</td></tr>
+<tr><td>WebSockets גולמי</td><td>נצטרך לממש בעצמנו CRDT ופתרון התנגשויות. לא.</td></tr>
+</tbody></table></div>
+
+<h4>מה נשמר איפה</h4>
+<div class="table-wrap"><table>
+<thead><tr><th>נתונים</th><th>אחסון</th><th>ערוץ סנכרון</th></tr></thead>
+<tbody>
+<tr><td>נוכחות (מי כאן, מיקום מצלמה, סמן לייזר, אובייקט נבחר, אווטאר ראש/ידיים ב־XR)</td><td><strong>awareness</strong> של Yjs (זמני)</td><td>Hocuspocus, מוגבל ל־10–20 עדכונים בשנייה</td></tr>
+<tr><td>עריכות בטיוטה (הזזת קיר, שינוי חומר, הוספת דלת)</td><td><strong>מסמך Yjs</strong> לכל טיוטה, משקף את ה־IR</td><td>Hocuspocus; תמונות מצב ל־Postgres/S3</td></tr>
+<tr><td>הערות / סיכות / שרשורים / סטטוסים</td><td><strong>Postgres (הרשומה הרשמית)</strong></td><td>כתיבה דרך ה־API ← שידור <code>RealtimeEvent</code> לחדר הפרויקט; הלקוחות מעדכנים אופטימית</td></tr>
+<tr><td>גרסאות שפורסמו</td><td>שורת <code>ModelVersion</code> קפואה + IR JSON + GLB ב־R2</td><td>—</td></tr>
+</tbody></table></div>
+<p><strong>תהליך עריכה:</strong> משתמשים עורכים <strong>טיוטה</strong> ביחד (CRDT). "פרסום" מקפיא את ה־IR ← תהליך Temporal אופה GLB מותאם ← גרסה חדשה. מי שצופה בגרסה שפורסמה מקבל הודעה "יש גרסה חדשה". בזמן עריכה, כל לקוח בונה את הגיאומטריה מקומית עם <code>scene-builder</code> (באופן הדרגתי, לפי אלמנט), כך שעריכות מופיעות מיד בלי לחכות לאפייה.</p>
+
+<h4>עיגון הערות במרחב (שיישארו מדויקות גם אחרי שינוי גיאומטריה)</h4>
+<p>כל הערה שומרת <em>כמה</em> שכבות עיגון, ונפתרת מהטובה ביותר והלאה:</p>
+<ol>
+<li><strong>עוגן סמנטי</strong> — <code>objectId</code> + <code>face</code> (למשל הצד <code>right</code> של קיר) + <strong>קואורדינטות פרמטריות</strong> במערכת המקומית של האובייקט (קיר: <code>u</code> = מרחק מתחילת קו הציר, גם מנורמל 0–1 וגם במטרים; <code>v</code> = גובה במטרים; רצפה: XY מקומי בחדר; דלת: יחסית למשקוף). אם הקיר זז או מתארך, הסיכה זזה איתו.</li>
+<li><strong>עוגן עולמי</strong> — <code>position</code> + <code>normal</code> במרחב העולם בזמן היצירה (גיבוי ובדיקת שפיות).</li>
+<li><strong>נקודת מבט</strong> — מיקום מצלמה, מטרה ושדה ראייה (וגם תנוחת XR), כדי ש"מעבר להערה" ישחזר בדיוק את מה שהכותב ראה.</li>
+<li><strong>עוגן בגיליון</strong> — הגיליון הדו־ממדי המקורי + נקודה, כדי שאותה סיכה תופיע גם בתצוגת התוכנית.</li>
+</ol>
+<p>בגרסה חדשה: פותרים לפי העוגן הסמנטי ← אם האובייקט נמחק, מנסים <strong>מיפוי מזהים</strong> (ייבוא חדש מותאם ל־IR הישן לפי חפיפה גיאומטרית — התאמה הונגרית על חפיפת פוליגונים) ← אחרת מסמנים את הסיכה כ<strong>"יתומה"</strong>, מציגים אותה במיקומה העולמי עם אזהרה ומאפשרים למשתמש לחבר אותה מחדש. בחירת אובייקטים נעשית עם <code>three-mesh-bvh</code>; מה־<code>extras.objectId/face</code> של הצומת שנפגע + נקודת הפגיעה שמומרת למערכת המקומית של האובייקט מקבלים את הקואורדינטות הפרמטריות.</p>
+
+<h3>1.4 צד שרת, אחסון ועיבוד</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>נושא</th><th>בחירה</th></tr></thead>
+<tbody>
+<tr><td>API</td><td><strong>Next.js route handlers + tRPC</strong> (טיפוסים מקצה לקצה) ל־CRUD ב־MVP. נוציא לשירות <strong>Fastify</strong> נפרד כשיהיה צורך. ולידציה עם Zod בכל מקום.</td></tr>
+<tr><td>הזדהות וארגונים</td><td><strong>Clerk</strong> (ארגונים, הזמנות, תפקידים מוכנים) — או <strong>Better Auth</strong> לאירוח עצמי מלא. SSO ארגוני בהמשך דרך WorkOS/Clerk.</td></tr>
+<tr><td>מסד נתונים</td><td><strong>PostgreSQL 16 (Neon או RDS) + Drizzle ORM</strong> + <strong>PostGIS</strong> (אופציונלי, לשאילתות והתאמה של פוליגונים). Drizzle ולא Prisma: SQL שקוף, קל יותר, מיגרציות טובות, בלי בינארי של מנוע בתוך ה־workers.</td></tr>
+<tr><td>תהליכים / תורים</td><td><strong>Temporal</strong> (Temporal Cloud או אירוח עצמי) עם workers ב־TS (תזמור, אפיית GLB, התראות) ו־workers ב־Python (פענוח, ראייה ממוחשבת, OCR). ניסיון חוזר לכל שלב, heartbeat למשימות ארוכות, <em>signals</em> ל"המשתמש סיים כיול". חלופה קלה ל־MVP: Redis Streams + טבלת <code>jobs</code>.</td></tr>
+<tr><td>Workers ב־Python</td><td><strong>Python 3.12, uv</strong>, PyMuPDF, ezdxf, Shapely 2, NumPy, OpenCV, scikit-learn, PyTorch (ONNX Runtime להרצה), Pydantic v2 (נוצר מהסכמה המשותפת). ארוזים כקונטיינרים; מאגר GPU רק למשימות סרוקות/ML.</td></tr>
+<tr><td>אחסון קבצים</td><td><strong>Cloudflare R2</strong> (API תואם S3, <strong>בלי עלות הורדה</strong> — קריטי להגשת קבצי GLB גדולים) מאחורי ה־CDN של Cloudflare. העלאה ישירה מהדפדפן בכתובות חתומות, בחלקים.</td></tr>
+<tr><td>זמן אמת</td><td>אשכול Hocuspocus (Fly.io / Kubernetes), Redis ל־pub/sub.</td></tr>
+<tr><td>אירוח</td><td>אתר ב־Vercel (או קונטיינרים); workers ב־Kubernetes / Fly / Modal (Modal מתאים למשימות GPU בפרצים).</td></tr>
+<tr><td>ניטור</td><td>OpenTelemetry ← Grafana/Honeycomb; Sentry (ווב + Python); מדדים לכל שלב בצינור (זמן, ביטחון, מספר תיקונים של משתמש = מדד האיכות שלנו).</td></tr>
+<tr><td>אבטחה</td><td>הפרדה בין ארגונים לפי <code>orgId</code> בכל שאילתה (+ RLS ב־Postgres בהמשך), סריקת וירוסים בהעלאה (ClamAV), מפענחים רצים בקונטיינרים מבודדים בלי רשת, כתובות חתומות עם תוקף קצר.</td></tr>
+</tbody></table></div>
+
+<!-- ===================================================== -->
+<h2 id="s2">2. מבנה הפרויקט ותוצרים</h2>
+
+<h3>2.1 תרשים ארכיטקטורת המערכת</h3>
+<div class="diagram"><pre class="mermaid">
+flowchart LR
+  subgraph Clients["לקוחות"]
+    W["אפליקציית ווב<br/>Next.js + R3F"]
+    XR["WebXR<br/>Quest / Android / AVP"]
+    IOS["AR באייפון<br/>Quick Look USDZ"]
+  end
+  subgraph Edge["קצה"]
+    CDN["Cloudflare CDN"]
+  end
+  subgraph Core["שירותי ליבה"]
+    API["Next.js API<br/>tRPC + Zod"]
+    RT["זמן אמת<br/>Hocuspocus / Yjs"]
+    TMP[("Temporal")]
+  end
+  subgraph Workers["Workers"]
+    TSW["Workers ב־TS<br/>scene-builder, אפיית GLB,<br/>USDZ, התראות"]
+    PYW["Workers ב־Python<br/>קליטה, פיצול, זיהוי,<br/>OCR, כיול ← IR"]
+  end
+  subgraph Data["נתונים"]
+    PG[("PostgreSQL<br/>+ PostGIS")]
+    R2[("Cloudflare R2<br/>תוכניות, IR, GLB, USDZ")]
+    RD[("Redis<br/>pub/sub, מטמון")]
+  end
+  EXT["שירותי OCR / מודל ראייה"]
+
+  W -- HTTPS --> API
+  XR -- HTTPS --> API
+  W <-- WSS --> RT
+  XR <-- WSS --> RT
+  W -- "העלאה חתומה" --> R2
+  CDN --> R2
+  W -- "GLB / טקסטורות" --> CDN
+  IOS -- USDZ --> CDN
+  API --> PG
+  API -- "הפעלת תהליך / signal" --> TMP
+  RT --> PG
+  RT <--> RD
+  API -- "שידור אירועים" --> RD
+  TMP --> PYW
+  TMP --> TSW
+  PYW <--> R2
+  PYW --> EXT
+  TSW <--> R2
+  TSW -- "סטטוס / תוצאות" --> API
+</pre></div>
+
+<h4>תהליך ההמרה (Temporal)</h4>
+<div class="diagram"><pre class="mermaid">
+sequenceDiagram
+  participant U as משתמש
+  participant API
+  participant T as Temporal
+  participant PY as Worker Python
+  participant TS as Worker TS
+  U->>API: ההעלאה הסתיימה (fileId)
+  API->>T: הפעלת ImportWorkflow
+  T->>PY: קליטה ונרמול (PDF/DXF/DWG→DXF)
+  T->>PY: פיצול גיליונות ואזורים + סיווג
+  T->>PY: זיהוי אלמנטים בכל תוכנית קומה
+  T->>PY: כיול קנה מידה + יישור קומות → טיוטת IR
+  T->>TS: בניית GLB לתצוגה מקדימה
+  T-->>API: סטטוס = ממתין לבדיקה (+דוח ביטחון)
+  U->>API: בדיקה ותיקון בעורך הדו־ממדי, אישור
+  API->>T: signal reviewConfirmed(irPatch)
+  T->>TS: אפיית GLB מותאם (+קומות, USDZ)
+  T-->>API: גרסת מודל מוכנה
+  API-->>U: אירוע זמן אמת: גרסה מוכנה
+</pre></div>
+
+<h3>2.2 מבנה המונוריפו</h3>
+<p>Turborepo + pnpm workspaces ל־TS; workspace של <code>uv</code> ל־Python, באותו ריפו.</p>
+<pre><code>platform/
+├─ apps/
+│  ├─ web/                    # Next.js: dashboard, upload, review editor, viewer page, API (tRPC)
+│  │  ├─ app/[locale]/...     # he / en routes, RTL aware
+│  │  └─ server/              # tRPC routers, auth, R2 presign, Temporal client
+│  ├─ realtime/               # Hocuspocus server: auth hook, Yjs persistence, Redis scaling
+│  └─ workers-ts/             # Temporal TS worker: workflows + activities (bake GLB, USDZ, notify)
+├─ services/
+│  └─ converter/              # Python (uv): Temporal Python worker
+│     ├─ converter/ingest/    # pdf.py (PyMuPDF), dxf.py (ezdxf), dwg.py (ODA wrapper), raster.py
+│     ├─ converter/segment/   # region proposal, sheet classification, title block
+│     ├─ converter/extract/   # walls, openings, rooms, stairs, grids, dimensions
+│     ├─ converter/ocr/       # provider adapters, Hebrew bidi fixes
+│     ├─ converter/calibrate/ # scale consensus, level alignment
+│     ├─ converter/ir/        # pydantic models (GENERATED from packages/schema)
+│     ├─ models/              # ONNX weights (git-lfs / R2), model cards
+│     └─ tests/fixtures/      # golden drawings → expected IR
+├─ packages/
+│  ├─ schema/                 # Zod + JSON Schema for IR, annotations, events (codegen → pydantic)
+│  ├─ scene-builder/          # IR → Three.js geometry / glTF (browser AND Node)
+│  ├─ viewer/                 # R3F: &lt;ModelViewer&gt;, walk/orbit, picking, pins, XR, LOD streaming
+│  ├─ collab/                 # Yjs doc bindings for IR, awareness types, RealtimeEvent client
+│  ├─ db/                     # Drizzle schema, migrations, typed queries
+│  ├─ ui/                     # shadcn-based design system (RTL-safe)
+│  ├─ i18n/                   # he/en catalogs, unit &amp; number formatters
+│  └─ config/                 # tsconfig, eslint, tailwind presets
+├─ infra/                     # docker-compose (pg, redis, temporal, minio), IaC, k8s
+├─ datasets/                  # labeling config + dataset manifests (data in R2)
+├─ docs/                      # ADRs, this plan
+└─ turbo.json  pnpm-workspace.yaml  pyproject.toml</code></pre>
+<p>פיתוח מקומי: <code>docker compose up</code> (Postgres, Redis, שרת פיתוח של Temporal, MinIO במקום R2) + <code>pnpm dev</code> + <code>uv run converter-worker</code>.</p>
+
+<h3>2.3 סכמת מסד הנתונים וממשקי TypeScript מרכזיים</h3>
+<p>הקוד נשאר באנגלית (כך הוא ייכתב בפועל). פתחו כל בלוק כדי לראות אותו במלואו.</p>
+
+<details>
+<summary>סכמת SQL (Drizzle ייצר אותה; מוצגת כ־SQL לבהירות)</summary>
+<pre><code>-- Tenancy &amp; access
+CREATE TABLE organizations (id uuid PK, name text, plan text, created_at timestamptz);
+CREATE TABLE users        (id uuid PK, external_auth_id text UNIQUE, email text, name text, locale text DEFAULT 'he');
+CREATE TABLE memberships  (org_id uuid FK, user_id uuid FK, role text CHECK (role IN ('owner','admin','member')), PRIMARY KEY (org_id,user_id));
+
+CREATE TABLE projects (
+  id uuid PK, org_id uuid FK NOT NULL,
+  name text NOT NULL, address text, gush text, helka text,   -- Israeli parcel ids (optional)
+  units text DEFAULT 'metric', north_angle_deg real,
+  created_by uuid FK, created_at timestamptz, archived_at timestamptz
+);
+CREATE TABLE project_members (project_id uuid FK, user_id uuid FK,
+  role text CHECK (role IN ('owner','editor','commenter','viewer')), PRIMARY KEY (project_id,user_id));
+CREATE TABLE share_links (id uuid PK, project_id uuid FK, role text, token_hash text, expires_at timestamptz);
+
+-- Source documents
+CREATE TABLE source_files (
+  id uuid PK, project_id uuid FK, storage_key text, original_name text,
+  mime text, kind text CHECK (kind IN ('pdf','dxf','dwg','image')), size_bytes bigint, sha256 text,
+  uploaded_by uuid FK, created_at timestamptz
+);
+CREATE TABLE sheets (               -- a page of a PDF, a layout/paper space of a DXF
+  id uuid PK, source_file_id uuid FK, page_index int, width real, height real, unit text,
+  content_type text CHECK (content_type IN ('vector','raster','mixed')), render_key text
+);
+CREATE TABLE blueprint_layers (     -- a detected region/viewport on a sheet (a "drawing")
+  id uuid PK, sheet_id uuid FK, bbox jsonb, rotation_deg real,
+  classification text,              -- FLOOR_PLAN | SECTION | ELEVATION | SITE_PLAN | ROOF_PLAN | TABLE | TITLE_BLOCK | DETAIL | OTHER
+  classification_confidence real, title text, level_id uuid NULL,
+  scale_m_per_unit double precision, scale_confidence real, scale_method text,
+  calibration jsonb,                -- user 2-point calibration if any
+  transform_to_level jsonb          -- 2D affine: region coords → level coords
+);
+
+-- Import pipeline
+CREATE TABLE import_jobs (
+  id uuid PK, project_id uuid FK, source_file_ids uuid[], workflow_id text,
+  status text CHECK (status IN ('queued','processing','needs_review','building','ready','failed','canceled')),
+  stage text, progress real, report jsonb, error jsonb, created_by uuid FK, created_at timestamptz, updated_at timestamptz
+);
+
+-- Models
+CREATE TABLE model_versions (
+  id uuid PK, project_id uuid FK, version_number int, parent_version_id uuid NULL,
+  import_job_id uuid NULL, ir_key text, ir_schema_version text,
+  manifest_key text, usdz_key text NULL, stats jsonb,
+  status text CHECK (status IN ('building','ready','failed')),
+  published_by uuid FK, published_at timestamptz, notes text,
+  UNIQUE (project_id, version_number)
+);
+CREATE TABLE model_drafts (id uuid PK, project_id uuid FK, base_version_id uuid FK, ydoc_state bytea, updated_at timestamptz);
+CREATE TABLE scene_objects (
+  version_id uuid FK, object_id uuid, kind text, level_id uuid, name text,
+  footprint geometry(Polygon) NULL, props jsonb, PRIMARY KEY (version_id, object_id)
+);
+CREATE TABLE object_id_mappings (from_version_id uuid, to_version_id uuid, from_object_id uuid, to_object_id uuid NULL, score real);
+
+-- Collaboration
+CREATE TABLE annotations (
+  id uuid PK, project_id uuid FK, created_in_version_id uuid FK,
+  anchor jsonb NOT NULL, resolved_anchor_cache jsonb,
+  status text CHECK (status IN ('open','in_progress','resolved','orphaned')),
+  category text, priority text, assignee_id uuid NULL, due_date date NULL,
+  title text, created_by uuid FK, created_at timestamptz, updated_at timestamptz, deleted_at timestamptz
+);
+CREATE TABLE comments (id uuid PK, annotation_id uuid FK, author_id uuid FK, body jsonb, created_at timestamptz, edited_at timestamptz);
+CREATE TABLE attachments (id uuid PK, comment_id uuid FK, storage_key text, mime text);
+CREATE TABLE viewpoints (id uuid PK, project_id uuid FK, name text, camera jsonb, version_id uuid, created_by uuid FK);
+CREATE TABLE activity_log (id bigserial PK, project_id uuid, actor_id uuid, type text, payload jsonb, created_at timestamptz);
+CREATE TABLE notifications (id uuid PK, user_id uuid, type text, payload jsonb, read_at timestamptz);</code></pre>
+</details>
+
+<details>
+<summary>ממשקי TypeScript מרכזיים (<code>packages/schema</code>, מבוססי Zod)</summary>
+<pre><code>// ---------- primitives ----------
+export type UUID = string;
+export type Vec2 = [number, number];          // meters, level-local XY
+export type Vec3 = [number, number, number];  // meters, world (Y up)
+export type Quat = [number, number, number, number];
+export interface Confidence { value: number; method: string } // 0..1
+
+export interface SourceRef {
+  sheetId: UUID; layerId: UUID; primitiveIds?: string[];
+  bbox?: [number, number, number, number]; confidence: Confidence;
+}
+
+// ---------- Project ----------
+export type ProjectRole = 'owner' | 'editor' | 'commenter' | 'viewer';
+export interface Project {
+  id: UUID; orgId: UUID; name: string; address?: string;
+  parcel?: { gush?: string; helka?: string };
+  units: 'metric' | 'imperial'; northAngleDeg?: number;
+  latestVersionId?: UUID; draftId?: UUID; createdBy: UUID; createdAt: string;
+}
+
+// ---------- BlueprintLayer ----------
+export type DrawingKind =
+  | 'FLOOR_PLAN' | 'SECTION' | 'ELEVATION' | 'SITE_PLAN' | 'ROOF_PLAN'
+  | 'TABLE' | 'TITLE_BLOCK' | 'DETAIL' | 'OTHER';
+
+export interface ScaleCalibration {
+  metersPerUnit: number; confidence: Confidence;
+  method: 'insunits' | 'scale_text' | 'dimensions' | 'room_areas' | 'scale_bar' | 'user_two_point';
+  evidence?: Array&lt;{ method: string; value: number; weight: number }&gt;;
+  userPoints?: { a: Vec2; b: Vec2; meters: number };
+}
+
+export interface BlueprintLayer {
+  id: UUID; sheetId: UUID; bbox: [number, number, number, number]; rotationDeg: number;
+  kind: DrawingKind; kindConfidence: Confidence; title?: string; levelId?: UUID;
+  scale?: ScaleCalibration;
+  toLevelTransform?: [number, number, number, number, number, number]; // 2D affine
+}
+
+// ---------- IR (BIM-lite) ----------
+export interface BuildingIR {
+  schemaVersion: '1.0'; projectId: UUID; levels: Level[];
+  grids?: GridAxis[]; materials: Record&lt;string, MaterialDef&gt;;
+}
+export interface Level {
+  id: UUID; name: string; elevation: number; height: number;
+  slabThickness: number; elements: SceneObject[];
+}
+export type SceneObject = Wall | Opening | Room | Slab | Stair | Column | Furniture;
+
+interface BaseObject {
+  id: UUID;                 // STABLE across edits and re-imports
+  kind: SceneObject['kind']; levelId: UUID; name?: string;
+  source?: SourceRef; locked?: boolean; props?: Record&lt;string, unknown&gt;;
+}
+export interface Wall extends BaseObject {
+  kind: 'wall'; start: Vec2; end: Vec2;
+  thickness: number; height: number; baseOffset: number;
+  curve?: { bulge: number }; materialLeft?: string; materialRight?: string; structural?: boolean;
+}
+export interface Opening extends BaseObject {
+  kind: 'opening'; type: 'door' | 'window' | 'void'; hostWallId: UUID;
+  offset: number; width: number; height: number; sillHeight: number;
+  swing?: { hinge: 'start' | 'end'; side: 'left' | 'right'; angleDeg: number };
+  assetId?: string; code?: string;  // e.g. "ח1"
+}
+export interface Room extends BaseObject {
+  kind: 'room'; polygon: Vec2[]; holes?: Vec2[][]; label?: string;
+  declaredArea?: number; computedArea: number; floorMaterial?: string; ceilingHeight?: number;
+}
+export interface Slab   extends BaseObject { kind: 'slab'; polygon: Vec2[]; holes?: Vec2[][]; thickness: number }
+export interface Stair  extends BaseObject { kind: 'stair'; shape: 'straight' | 'L' | 'U' | 'spiral'; path: Vec2[]; width: number; risers: number; toLevelId: UUID }
+export interface Column extends BaseObject { kind: 'column'; center: Vec2; profile: { type: 'rect'; w: number; d: number } | { type: 'circle'; r: number }; height: number }
+export interface Furniture extends BaseObject { kind: 'furniture'; assetId: string; position: Vec2; rotationDeg: number; scale?: Vec3 }
+export interface GridAxis { id: UUID; label: string; start: Vec2; end: Vec2 }
+export interface MaterialDef { id: string; name: string; baseColor: string; roughness: number; metalness: number; textureKey?: string }
+
+// ---------- Spatial annotations ----------
+export type SurfaceFace = 'left' | 'right' | 'top' | 'bottom' | 'start' | 'end' | 'floor' | 'ceiling' | 'any';
+export interface SpatialAnchor {
+  semantic?: {                      // 1. survives geometry edits
+    objectId: UUID; face: SurfaceFace;
+    local: { u: number; v: number; w?: number };
+    uNormalized?: number;
+  };
+  world: { position: Vec3; normal: Vec3 };   // 2. fallback
+  viewpoint?: CameraPose;                     // 3. author's view
+  sheet?: { layerId: UUID; point: Vec2 };     // 4. 2D plan link
+  createdInVersionId: UUID;
+}
+export interface CameraPose {
+  position: Vec3; target: Vec3; fov: number; mode: 'orbit' | 'walk' | 'xr';
+  xrPose?: { position: Vec3; orientation: Quat }; levelId?: UUID;
+}
+export type AnnotationStatus = 'open' | 'in_progress' | 'resolved' | 'orphaned';
+export interface SpatialAnnotation {
+  id: UUID; projectId: UUID; anchor: SpatialAnchor; title: string; status: AnnotationStatus;
+  category?: 'issue' | 'question' | 'change_request' | 'note';
+  priority?: 'low' | 'medium' | 'high'; assigneeId?: UUID; dueDate?: string;
+  comments: Comment[]; createdBy: UUID; createdAt: string; updatedAt: string;
+}
+export interface Comment {
+  id: UUID; annotationId: UUID; authorId: UUID; body: RichText;
+  attachments?: { id: UUID; url: string; mime: string }[]; createdAt: string; editedAt?: string;
+}
+export type RichText = { type: 'doc'; content: unknown[] };
+
+// ---------- Realtime ----------
+export interface PresenceState {
+  userId: UUID; name: string; color: string; avatarUrl?: string;
+  camera?: CameraPose; pointer?: { position: Vec3; normal: Vec3 } | null;
+  selection?: UUID[]; device: 'desktop' | 'mobile' | 'vr' | 'ar';
+  xr?: { head: { p: Vec3; q: Quat }; left?: { p: Vec3; q: Quat }; right?: { p: Vec3; q: Quat } };
+}
+export type RealtimeEvent =
+  | { type: 'annotation.created';  annotation: SpatialAnnotation }
+  | { type: 'annotation.updated';  annotationId: UUID; patch: Partial&lt;SpatialAnnotation&gt; }
+  | { type: 'annotation.deleted';  annotationId: UUID }
+  | { type: 'comment.created';     comment: Comment }
+  | { type: 'import.progress';     jobId: UUID; stage: string; progress: number }
+  | { type: 'import.needs_review'; jobId: UUID; report: ImportReport }
+  | { type: 'version.ready';       versionId: UUID; versionNumber: number }
+  | { type: 'draft.published';     draftId: UUID; versionId: UUID }
+  | { type: 'follow.request';      fromUserId: UUID; toUserId: UUID };
+export interface RealtimeEnvelope&lt;E extends RealtimeEvent = RealtimeEvent&gt; {
+  id: UUID; projectId: UUID; actorId: UUID; ts: string; seq: number; event: E;
+}
+export interface ImportReport {
+  layers: Array&lt;Pick&lt;BlueprintLayer, 'id' | 'kind' | 'title' | 'scale'&gt;&gt;;
+  warnings: Array&lt;{ code: string; message: string; objectId?: UUID; layerId?: UUID }&gt;;
+  overallConfidence: number;
+}</code></pre>
+</details>
+
+<!-- ===================================================== -->
+<h2 id="s3">3. מקרי קצה וניהול סיכונים</h2>
+
+<h3>3.1 קבצי PDF סרוקים ו"מלוכלכים"</h3>
+<ul>
+<li>עיבוד מקדים: יישור (Hough), ניקוי רעש, המרה לשחור־לבן אדפטיבית, הסרת חותמות/חתימות, חיתוך קווי קיפול וצללים של גרמושקה מקופלת שנסרקה.</li>
+<li>עמודים מעורבים: וקטורים איפה שיש, ראייה ממוחשבת רק לאזורים סרוקים.</li>
+<li>ציון ביטחון בכל מקום; אזורים עם ביטחון נמוך מודגשים בממשק הבדיקה; אף פעם לא מפרסמים אוטומטית מתחת לסף.</li>
+<li>לולאת משוב: כל תיקון של משתמש נשמר כהבדל מתויג ← אימון מחדש תקופתי. זה היתרון התחרותי שלנו בנתונים.</li>
+</ul>
+
+<h3>3.2 טעויות בכיול קנה מידה</h3>
+<ul>
+<li>הסכמה בין כמה ראיות (סעיף 1.2 ד'), בדיקות סבירות (דלת 0.6–1.2 מ', תקרה 2.2–4 מ', שטחי חדרים מול הכתוב).</li>
+<li>כיול חובה בשתי נקודות כשהראיות לא מסכימות.</li>
+<li>עקביות בין קומות: לכל תוכניות הקומות של אותו בניין אותו קנה מידה; צירים, עמודים וגרעין מדרגות חייבים להתיישר בין קומות (התאמה אפינית בריבועים פחותים) — כך מזהים גיליון עם קנה מידה שגוי.</li>
+<li>גבהים מהחזיתות/חתכים (סימוני מפלס "+3.20") גוברים על גובה תקרה ברירת מחדל.</li>
+</ul>
+
+<h3>3.3 ביצועים במכשירי AR / VR ניידים</h3>
+<ul>
+<li>יעדים: קווסט 3 — עד 750 אלף משולשים גלויים, עד 150 קריאות ציור, 72–90 פריימים לשנייה; טלפונים — עד 500 אלף משולשים; GLB עד 15MB לקומה.</li>
+<li>טכניקות: טעינה הדרגתית לפי קומה; איחוד רשתות סטטיות לפי חומר; instancing לדלתות/חלונות/רהיטים; meshopt + קוונטיזציה; טקסטורות KTX2 עם mipmaps; LOD לרהיטים; culling לפי שדה ראייה וקומה; הצללה אפויה (AO) במקום צללים בזמן אמת ב־XR; foveation קבוע; raycasting עם <code>three-mesh-bvh</code>; קנה מידה דינמי ל־framebuffer.</li>
+<li>בדיקת יכולות המכשיר בטעינה ← בחירת רמת איכות.</li>
+</ul>
+
+<h3>3.4 מקרי קצה גיאומטריים נוספים</h3>
+<ul>
+<li>קירות לא ניצבים ומעוגלים (תמיכה בקשתות), מפלסים מפוצלים, יציעים, חללים כפולים (חורים בתקרה), גגות משופעים (שלב 2 — מתוכנית הגגות והחתכים), מרפסות/פרגולות, כמה בניינים בגיליון אחד, שרטוטים הפוכים או מסובבים, יישור לפי חץ הצפון.</li>
+<li>ייבוא מחדש של היתר מעודכן: מיפוי המזהים שומר על ההערות.</li>
+</ul>
+
+<h3 id="rtl">3.5 RTL / עברית</h3>
+<ul>
+<li><strong>ממשק</strong>: <code>dir="rtl"</code> לפי שפה, רק מאפייני CSS לוגיים (כלל lint שאוסר <code>ml-/mr-/left/right</code> בקוד האפליקציה), היפוך אייקונים כיווניים, <code>Intl</code> למספרים ותאריכים, בידוד תוכן משתמשים (<code>&lt;bdi&gt;</code>, <code>dir="auto"</code> בגוף ההערות), ערבוב עברית + מספרים + יחידות ("3.20 מ'").</li>
+<li><strong>תוויות בתלת־ממד</strong>: troika-three-text עם bidi; גופן עם אותיות עבריות (Heebo / Rubik / Assistant).</li>
+<li><strong>טקסט ב־PDF</strong>: PyMuPDF עלול להחזיר עברית בסדר <em>חזותי</em> (הפוך), תלוי בתוכנה שיצרה את הקובץ ← מזהים (בדיקת מילון / היוריסטיקה של סדר אותיות) ומנרמלים עם <code>python-bidi</code>; מטפלים באותיות סופיות (ך ם ן ף ץ) ובגרש/גרשיים (מ"ר, קנ"מ).</li>
+<li><strong>טקסט ב־DXF/DWG</strong>: קידוד ישן <code>cp1255</code> (<code>$DWGCODEPAGE</code>), קודי <code>\U+05D0</code> ב־MTEXT, גופני SHX עבריים ששומרים צורות ולא יוניקוד (ממפים גופני SHX ישראליים מוכרים, אחרת OCR על הטקסט המרונדר).</li>
+<li><strong>חיפוש ומסווגים לפי מילות מפתח</strong>: נרמול ניקוד וגרסאות של גרשיים, רשימות מילים בעברית ובאנגלית.</li>
+</ul>
+
+<h3>3.6 סיכונים משפטיים ומוצריים</h3>
+<ul>
+<li>רישוי המרת DWG (תנאי ODA) — לאמת לפני השקה.</li>
+<li>רישיונות של מאגרי אימון (רבים מהמאגרים של תוכניות דירה אינם למסחר) — בונים מאגר מתויג משלנו; הסכמת לקוחות לשימוש באימון בתנאי השימוש (opt-in).</li>
+<li>גרמושקות מכילות מידע אישי (שמות בעלים, ת"ז, גוש/חלקה) ← הצפנה במנוחה, בחירת אזור אחסון, מדיניות שמירת מידע, עמידה בתקנות הגנת הפרטיות.</li>
+</ul>
+
+<!-- ===================================================== -->
+<h2 id="s4">4. תוכנית עבודה לפי אבני דרך</h2>
+<p>כל אבן דרך מסתיימת במשהו שאפשר להדגים ולבדוק. ההערכות מניחות צוות קטן (2–4 מפתחים).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>#</th><th>אבן דרך</th><th>היקף</th><th>תנאי סיום / בדיקות</th></tr></thead>
+<tbody>
+<tr><td><strong>M0</strong></td><td>תשתית (1–2 שבועות)</td><td>מונוריפו (Turborepo + uv), CI, סביבת פיתוח ב־docker-compose, הזדהות + ארגונים, ניהול פרויקטים, העלאה ל־R2 בכתובות חתומות, סכמת Drizzle v1, מעטפת עברית/אנגלית עם RTL.</td><td>משתמש נרשם, יוצר פרויקט ומעלה PDF; CI ירוק; הממשק בעברית מוצג מימין לשמאל.</td></tr>
+<tr><td><strong>M1</strong></td><td>צופה תלת־ממדי + סיכות במרחב (2–3 שבועות)</td><td><code>packages/viewer</code>: טעינת GLB (דוגמה שנבנתה ידנית), מצבי סיבוב והליכה, מעבר בין קומות, בחירה עם BVH, יצירת סיכה ← עוגן (עולמי + סמנטי מתוך extras), שרשורי הערות, נקודות מבט, "מעבר לסיכה".</td><td>סיכות נשמרות וחוזרות בדיוק למקום; בדיקות Playwright ליצירה/תגובה/סגירה; 60 פריימים בשנייה בטלפון בינוני עם מודל הדוגמה.</td></tr>
+<tr><td><strong>M2</strong></td><td>IR + Scene Builder (2–3 שבועות)</td><td><code>packages/schema</code> (Zod ← JSON Schema ← pydantic), <code>packages/scene-builder</code> (קירות עם חיבורים, פתחים בחיתוך דו־ממדי, חדרים/תקרות, דלתות/חלונות פרמטריים), worker לאפיית GLB, שלד של Temporal. עורך IR דו־ממדי פשוט (הזזת קצות קירות).</td><td>קבצי IR לדוגמה ← בדיקות snapshot לגיאומטריה (מספר משולשים, אטימות, גבולות); סיכות זזות יחד עם קיר שהוזז (הוכחה לעוגן הסמנטי).</td></tr>
+<tr><td><strong>M3</strong></td><td>DXF ← IR (2–3 שבועות)</td><td>קליטה עם ezdxf, מיפוי שכבות/בלוקים, זיהוי זוגות קירות, פתחים מבלוקים, חדרים עם polygonize, קנה מידה מ־INSUNITS, קונטיינר להמרת DWG ל־DXF. ממשק בדיקה וכיול v1.</td><td>זיהוי של לפחות 85% מאורך הקירות על סט בדיקה של 20 קבצי CAD; DXF ← מודל שאפשר להסתובב בו בפחות מ־60 שניות.</td></tr>
+<tr><td><strong>M4</strong></td><td>PDF וקטורי — תוכנית קומה בודדת (3–4 שבועות)</td><td>שליפת וקטורים עם PyMuPDF, נרמול טקסט עברי, היוריסטיקות לקירות/דלתות/חלונות, הסכמה על קנה מידה + כיול בשתי נקודות, דוח ביטחון.</td><td>סט בדיקה של 30 תוכניות היתר ישראליות אמיתיות; קנה מידה בדיוק של 1% אחרי בדיקה; זמן תיקון חציוני של משתמש פחות מ־3 דקות.</td></tr>
+<tr><td><strong>M5</strong></td><td>מפענח גרמושקה (4–6 שבועות)</td><td>פיצול לעמודים ולאזורים, סיווג גיליונות (חוקים + מודל זיהוי + מודל ראייה), קריאת טבלת כותרת, הערמת קומות ויישור לפי צירים, גבהים מהחתכים, מסלול סרוק (עיבוד מקדים + מודל סגמנטציה + OCR עברי). הקמת תהליך תיוג.</td><td>גרמושקה מלאה ← מודל רב־קומתי; דיוק סיווג של לפחות 90% על סט הבדיקה; תוכניות סרוקות מייצרות IR שאפשר לבדוק.</td></tr>
+<tr><td><strong>M6</strong></td><td>WebXR — AR/VR (2–3 שבועות)</td><td><code>@react-three/xr</code>: הליכה/טלפורט ב־VR בקווסט וב־Vision Pro, AR על שולחן + הצבה בגודל 1:1 באנדרואיד, סיכות והערות ב־XR (בחירה בקרן, הכתבה קולית אופציונלית), ייצוא USDZ ל־Quick Look באייפון, רמות איכות.</td><td>נבדק על Quest 3, אנדרואיד (ARCore), Vision Pro ו־Quick Look באייפון; יעדי הביצועים מושגים.</td></tr>
+<tr><td><strong>M7</strong></td><td>ריבוי משתתפים בזמן אמת ועריכה חיה (3–4 שבועות)</td><td>Hocuspocus + Redis, נוכחות (אווטארים, מצלמות, סמן לייזר, "עקבו אחריי"), הערות חיות דרך RealtimeEvent, עריכת טיוטה משותפת (Yjs ↔ IR), עריכת חומרים ופריסה, פרסום ← גרסה, השוואת גרסאות, מיפוי מזהים בייבוא מחדש.</td><td>2–10 משתמשים במקביל, כולל אחד ב־VR; בדיקות התנגשות (עריכה מקבילית של קירות) מתכנסות; סיכות שורדות ייבוא מחדש.</td></tr>
+<tr><td><strong>M8</strong></td><td>הקשחה ועסקים (מתמשך)</td><td>תפקידים/קישורי שיתוף, התראות/מייל, חיוב (Stripe), יומן ביקורת, ייצוא IFC (IfcOpenShell), דוח PDF של ליקויים, דשבורדים לניטור, לולאת אימון מחדש למודלים.</td><td>סקירת מוכנות לייצור.</td></tr>
+</tbody></table></div>
+
+<div class="callout"><strong>שינוי סדר מומלץ לעומת ההצעה שלך:</strong> IR + Scene Builder (M2) באים <em>לפני</em> כל מפענח, כי כל מפענח מייצר את המודל הזה, והוא מה שגורם לסיכות לשרוד עריכות. אפשר להקדים בזול זמן אמת "קל" (הערות חיות + נוכחות בלבד) ל־M1/M2 אם רוצים ריבוי משתתפים בדמואים מוקדמים; עריכה <em>משותפת של הגיאומטריה</em> נשארת ב־M7.</div>
+
+<!-- ===================================================== -->
+<h2 id="s5">5. שאלות פתוחות</h2>
+<ol>
+<li><strong>מאגר קוד</strong>: הריפו הנוכחי (<code>Synco.android</code>) הוא מעטפת אנדרואיד ל־Synco. האם הפלטפורמה תהיה ב<strong>ריפו ייעודי חדש</strong> (מומלץ), או בתיקייה כאן?</li>
+<li><strong>מנוהל או אירוח עצמי</strong>: האם Clerk + Temporal Cloud (ואולי Liveblocks) מקובלים בשביל מהירות, או שעדיף שהכול יהיה ניתן לאירוח עצמי מהיום הראשון?</li>
+<li><strong>שוק ראשון</strong>: קודם גרמושקות ישראליות (עברית, מוסכמות של גרמושקה), או בינלאומי מההתחלה?</li>
+<li><strong>יש לך קבצים לדוגמה</strong> (DXF/DWG/PDF של גרמושקות) שנוכל להשתמש בהם כסט בדיקה? זה חשוב יותר מכל בחירת ספרייה.</li>
+<li><strong>ספקי AI</strong> לשלב מודל הראייה ול־OCR: שירותי ענן מקובלים, או שקבצי לקוחות חייבים להישאר על השרתים שלנו?</li>
+</ol>
+
+<footer>מסמך זה הוא תרגום לעברית של <code class="ltr">docs/3d-platform/ARCHITECTURE-PLAN.md</code>. הקוד והשמות הטכניים נשארים באנגלית.</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+(function(){
+  var dark = document.documentElement.dataset.theme === 'dark' ||
+    (document.documentElement.dataset.theme !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  if (window.mermaid) {
+    mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'neutral', securityLevel: 'strict',
+      fontFamily: 'Heebo, system-ui, sans-serif', flowchart: { htmlLabels: true } });
+  }
+})();
+</script>
+</body>
+</html>
