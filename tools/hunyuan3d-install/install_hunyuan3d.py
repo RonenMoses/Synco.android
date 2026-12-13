@@ -13,6 +13,7 @@ Options:
 """
 import argparse
 import importlib
+import importlib.util
 import os
 import platform
 import shutil
@@ -31,7 +32,7 @@ def say(msg):
     print(f"\n==> {msg}", flush=True)
 
 
-def pip(*args):
+def run_pip(*args):
     cmd = [sys.executable, "-m", "pip", *args]
     print("   $ " + " ".join(cmd), flush=True)
     subprocess.check_call(cmd)
@@ -46,6 +47,19 @@ def has_nvidia_gpu():
         return out.returncode == 0 and "GPU" in out.stdout
     except Exception:
         return False
+
+
+def gpu_names():
+    if platform.system() != "Windows":
+        return []
+    try:
+        out = subprocess.run(
+            ["powershell", "-NoProfile", "-Command",
+             "(Get-CimInstance Win32_VideoController).Name"],
+            capture_output=True, text=True, timeout=30)
+        return [l.strip() for l in out.stdout.splitlines() if l.strip()]
+    except Exception:
+        return []
 
 
 def torch_status():
@@ -73,6 +87,9 @@ def report():
     print(f"   Python      : {sys.version.split()[0]}  ({sys.executable})")
     print(f"   System      : {platform.system()} {platform.machine()}")
     print(f"   NVIDIA GPU  : {'yes' if has_nvidia_gpu() else 'no'}")
+    names = gpu_names()
+    if names:
+        print(f"   Graphics    : {', '.join(names)}")
     tv, cuda, name = torch_status()
     print(f"   PyTorch     : {tv or 'not installed'}"
           + (f"  | CUDA: {'yes - ' + name if cuda else 'no'}" if tv else ""))
@@ -82,12 +99,10 @@ def report():
 
 
 def ensure_pip():
-    try:
-        import pip  # noqa
-    except ImportError:
+    if importlib.util.find_spec("pip") is None:
         say("pip is missing - installing it")
         subprocess.check_call([sys.executable, "-m", "ensurepip", "--upgrade"])
-    pip("install", "--upgrade", "pip", "setuptools", "wheel")
+    run_pip("install", "--upgrade", "pip", "setuptools", "wheel")
 
 
 def ensure_torch(cuda_tag):
@@ -99,11 +114,11 @@ def ensure_torch(cuda_tag):
         return
     if gpu and system in ("Windows", "Linux"):
         say(f"Installing PyTorch with CUDA ({cuda_tag}) for the NVIDIA GPU")
-        pip("install", "--upgrade", "torch", "torchvision",
+        run_pip("install", "--upgrade", "torch", "torchvision",
             "--index-url", f"https://download.pytorch.org/whl/{cuda_tag}")
     else:
         say("Installing PyTorch (no NVIDIA GPU found - it will be slow)")
-        pip("install", "--upgrade", "torch", "torchvision")
+        run_pip("install", "--upgrade", "torch", "torchvision")
 
 
 def download_source(workdir):
@@ -120,10 +135,10 @@ def download_source(workdir):
 
 def install_package(src):
     say("Installing dependencies (this can take a while)")
-    pip("install", "-r", os.path.join(src, "requirements.txt"))
+    run_pip("install", "-r", os.path.join(src, "requirements.txt"))
     say("Installing the hy3dgen package")
-    pip("install", "--no-deps", src)
-    pip("install", "huggingface_hub")
+    run_pip("install", "--no-deps", src)
+    run_pip("install", "huggingface_hub")
 
 
 def download_models():
